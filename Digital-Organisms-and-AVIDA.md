@@ -1,5 +1,3 @@
-## Digital Organisms and AVIDA  
-
 Some Intro here  
 
 ### Further Reading  
