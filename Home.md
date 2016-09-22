@@ -3,11 +3,6 @@
 ### Introduction
 
 Reading List
-AVIDA
-- [ ] [Testing Darwin](http://discovermagazine.com/2005/feb/cover/#.URRxZOjZrbI)
-- [ ] [Evolution of adaptive sleep response in digital organisms](http://www.ofria.com/pubs/2007bBeckmannEtAl.pdf)
-- [ ] [Avida: A Software Platform for Research in Computational Evolutionary Biology](http://www.ofria.com/pubs/2004OfriaEtAl.pdf)
-
 Circadian Clock and Cyanos
 - [ ] [The Evolution of Gene Regulatory Interactions](http://bioscience.oxfordjournals.org/content/60/1/15.full)
 - [ ] [Evolution of KaiC-Dependent Timekeepers](http://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1005922)
