@@ -2,21 +2,29 @@
 
 Evolution is a process that is very slow, which makes it hard to study it in nature. Usually evolution acts on timescale of millions to billions of years. However, it is still possible to study evolution. One prominent experiment that is often mentioned in regard to experimental evolution is the [_E.coli_ long-term evolution experiment](https://en.wikipedia.org/wiki/E._coli_long-term_evolution_experiment) by Richard Lenksi and his lab, where they are evolving bacteria in a laboratory environment since 25 years.
 
-According to Daniel Dennett [7] evolution has the meet three criteria to occur: 
+According to Daniel Dennett evolution has the meet three criteria to occur: 
 
 - __replication__
 - variation (__mutation__)
 - differential fitness (__competition__)
 
-Researches tried to overcome the challenges posed by the speed of evolution and one solution were digital organisms. Digital organisms are tiny computer programs that life in an artificial world inside of your computer. However, these organisms replicate, mutate, and compete for resources, and thus meeting all criteria need for evolution to occur. Computers have the huge potential to unravel evolutionary mechanisms by speeding up the evolutionary process. They can simulate thousand of generations in a fraction of an hour and measure anything with arbitrary precision. Avida, the most advanced software platform for studying digital organisms, enables detailed control over environmental settings, a variety of organism-environment interaction, as well as manipulation of organisms [Ofria2004].
+Researches tried to overcome the challenges posed by the speed of evolution and one solution were digital organisms. Digital organisms are tiny computer programs that life in an artificial world inside of your computer. However, these organisms replicate, mutate, and compete for resources, and thus meeting all criteria need for evolution to occur. Computers have the huge potential to unravel evolutionary mechanisms by speeding up the evolutionary process. They can simulate thousand of generations in a fraction of an hour and measure anything with arbitrary precision. Avida, the most advanced software platform for studying digital organisms, enables detailed control over environmental settings, a variety of organism-environment interaction, as well as manipulation of organisms.
 
 ## Avida
 
-The Avida software is composed of three main modules [Ofria2004]: 
+The Avida software is composed of three main modules: 
 
 1. a core, which maintains a __population of digital organisms__ (each with its own genome, virtual hardware, etc.), an __environment__ that maintains the reactions and resources with which the organisms interact, a __scheduler__ to allocate __CPU cycles__ to the organisms, and various __data collection objects__. 
 2. the __graphical user interface__ (GUI), which the researcher can use to interact with the rest of the Avida software. 
 3. a __collection of analysis and statistics tools__, including a test environment to study organisms outside the population, data manipulation tools to rebuild phylogenies and examine lines of descent, mutation and local fitness analysis tools, and many others, all bound together in a simple scripting language.
+
+The Avida core comprises multiple files, including:
+- the __genesis file__, which contains a list of variables that control all of the basic settings of a run, including the population size, the mutation rates, and the names of all of the other configuration files to use.
+- the __instruction set__, which describes the specific genetic language used in the experiment.
+- the __ancestral organism__ that the population should be seeded with. 
+- the __environment file__ that describes which resources are available to the organisms, and defines reactions by the tasks that trigger them, their value, the resource that they use, and any by-products that they produce.
+- the __events file__ is used to describe specific actions that should occur at designated time points during the experiment, including most data collection, as well as direct disruptions to the population.
+
 
 ### Organisms
 
@@ -30,23 +38,51 @@ Variation among organisms in the population occurs when instructions are copied.
 
 ### World
 
-In general, the Avida world has a fixed number N of positions, or cells. Each cell can be occupied by exactly one organism, so that the maximum population size at any given time is N. In the simplest of Avida experiments, all virtual CPUs run at the same speed. This method of time sharing is simulated by executing one instruction on each of the N virtual CPUs in order, then starting over to execute a second instruction on each one, and so on. An update in Avida is defined as a point where the average organism has executed k instructions (where k = 30 by default). In this simple case, for one update we carry out k rounds of execution. Each organism has associated with it a value called merit. The merit indicates how fast the CPU should run. Merit is a unites quantity, and is only meaningful when compared with the merits of other organisms. Thus, if organism A has twice the merit of organism B, then A should execute twice as many instructions in any given time frame as B. Avida handles this with two different schedulers. The first one is a perfectly integrated scheduler, which comes as close as possible to portioning out CPU cycles in proportion to merit. The second scheduler is probabilistic. At each point in time, the next organism to be selected is chosen at random, but with the probability of an individual being chosen proportional to its merit. Thus on average this scheduler is perfect, but there are no guarantees. The N cells of the Avida world can be assembled into different topologies that affect how offspring organisms are placed and how organisms interact. Currently, there are two world topologies: a 2D grid with Moore neighborhood (each cell has eight neighbors) and a fully connected (sometimes called well-stirred or mass action) topology. In the fully connected topology each cell is a neighbor to every other cell. When a new organism is about to be born, it will replace either the parent cell or another cell from the neighborhood. The specifics of this placement are set up by the experimenter. The two most commonly used methods are replace random, which chooses randomly from the neighborhood, and replace oldest, which picks the oldest organism from the neighborhood to replace (with a preference for empty cells if any exist). 
-All organisms in Avida are provided with the ability to absorb a default resource that gives them their base merit. An Avida environment can, however, contain other resources that the organisms can absorb to modify their merit. The organisms absorb a resource by carrying out the corresponding computation, or task. A reaction is defined by a computation that the organism must perform to trigger it, a resource that is consumed by it, a merit effect on the organism (which can be proportional to the amount of resource absorbed or available). A resource is described by an initial quantity (which can be infinite if a resource should not be depletable), an inflow rate (the amount of that resource that should come into the population per update), and an outflow rate (the fraction of the resource that should be removed each update.) The default Avida environment rewards nine boolean logic operations, each associated with a non-depletable resource, but organisms can receive only one reward per computation. An important aspect of Avida is that the environment does not care how a computation is performed, only that the output of the organism being tested is correct given the inputs it took in. In the simplest Avida experiments, the only interaction between organisms is that an organism is killed when another gives birth, in order to make room for the offspring. In slightly more complex experiments, the organisms are rewarded with a higher merit and hence a larger share of the CPU cycles for performing tasks. Since there are only a fixed number of CPU cycles given out each update, the competition for them becomes a second level of indirect interaction among the organisms. In the end, however, all these interactions boil down to the indirect competition for space: More resources imply a higher merit, which in turn grants the organisms a larger share of the CPU cycles, allowing them to replicate more rapidly and claim more space for their genotype. The most important of these is the genesis file, which contains a list of variables that control all of the basic settings of a run, including the population size, the mutation rates, and the names of all of the other configuration files to use. Next, we have the instruction set, which describes the specific genetic language used in the experiment. Third is the ancestral organism that the population should be seeded with. Fourth, we have the environment file that describes which resources are available to the organisms, and defines reactions by the tasks that trigger them, their value, the resource that they use, and any by-products that they produce. The final configuration file is that of events, and is used to describe specific actions that should occur at designated time points during the experiment, including most data collection, as well as direct disruptions to the population. [Ofria2004]
+In general, the Avida world has a fixed number N of positions, or cells. Each cell can be occupied by exactly one organism, so that the maximum population size at any given time is N. In the simplest of Avida experiments, all virtual CPUs run at the same speed. This method of time sharing is simulated by executing one instruction on each of the N virtual CPUs in order, then starting over to execute a second instruction on each one, and so on.      
+An __update__ in Avida is defined as a point where the average organism has executed k instructions (where k = 30 by default). In this simple case, for one update we carry out k rounds of execution. Each organism has associated with it a value called merit. The __merit__ indicates how fast the CPU should run. Merit is only meaningful when compared with the merits of other organisms.     
+Thus, if organism A has twice the merit of organism B, then A should execute twice as many instructions in any given time frame as B.
 
-### Sleep
+Avida handles this with two different schedulers:
 
-A population of organisms in an environment where a resource is always available can be non-adaptive and function exceptionally well. There is little or no selective pressure on the organisms to adjust their behavior within this environment since resources are plentiful and can be consumed at any time [1]. If resources often
-become diminished or unavailable, an adaptive response might allow for more conservative resource usage [2] or increased energy storage [3]. Natural organisms often display adaptive behavior that coincides with environmental changes where resources fluctuate [4, 5]. How could resource-aware adaptive behaviors,
-such as sleep and hibernation, have evolved in competitive environments where torpid organisms are vulnerable to active organisms? Is there a selective pressure to sleep caused by resource limitations in environments with periodic resource availability?     
-We have shown that populations of digital organisms are capable of evolving resource-aware adaptive sleep/wake behavior in an environment where resource availability is periodic and declines over time. The organisms in these populations become highly active when the resource is available and sleep when it is not. This behavior evolves even though sleeping organisms are vulnerable to non-sleepers and there exists a selective pressure not to sleep. This behavior evolved and remained stable in a majority of the populations in our experiments. We also have seen evidence suggesting that the adage “early to bed, early to rise” describes an evolved behavior, as organisms maximize their probability of being rewarded for completing tasks. This behavior evolved even in the presence of a selective pressure not to sleep [Beckmann2007].
+1. a perfectly integrated scheduler, which comes as close as possible to portioning out CPU cycles in proportion to merit.
+2. a probabilistic scheduler. At each point in time, the next organism to be selected is chosen at random, but with the probability of an individual being chosen proportional to its merit. Thus on average this scheduler is perfect, but there are no guarantees. 
+
+The N cells of the Avida world can be assembled into different topologies that affect how offspring organisms are placed and how organisms interact. Currently, there are two world topologies: 
+
+- a __2D grid with Moore neighborhood__ (each cell has eight neighbors)
+- a __fully connected__ (sometimes called well-stirred or mass action) topology.
+
+In the fully connected topology each cell is a neighbor to every other cell. When a new organism is about to be born, it will replace either the parent cell or another cell from the neighborhood. The specifics of this placement are set up by the experimenter. The two most commonly used methods:
+
+- __replace random__, which chooses randomly from the neighborhood
+- __replace oldest__, which picks the oldest organism from the neighborhood to replace (with a preference for empty cells if any exist).
+
+All organisms in Avida are provided with the ability to absorb a default resource that gives them their base merit. An Avida environment can, however, contain other resources that the organisms can absorb to modify their merit. The organisms absorb a resource by carrying out the corresponding computation, or task. 
+
+A __reaction__ is defined by:
+
+- a __computation__ that the organism must perform to trigger it,
+- a __resource__ that is consumed by it,
+- a __merit__ effect on the organism (which can be proportional to the amount of resource absorbed or available).
+
+A __resource__ is described by:
+- an __initial quantity__ (which can be infinite if a resource should not be depletable), 
+- an __inflow rate__ (the amount of that resource that should come into the population per update), and
+- an __outflow rate__ (the fraction of the resource that should be removed each update).
+
+The default Avida environment rewards __nine boolean logic operations__. 
+
+In the simplest Avida experiments, the only interaction between organisms is that an organism is killed when another gives birth, in order to make room for the offspring. In slightly more complex experiments, the organisms are rewarded with a higher merit and hence a larger share of the CPU cycles for performing tasks. Since there are only a fixed number of CPU cycles given out each update, the competition for them becomes a second level of indirect interaction among the organisms. In the end, however, all these interactions boil down to the indirect competition for space: 
+
+More resources imply a higher merit, which in turn grants the organisms a larger share of the CPU cycles, allowing them to replicate more rapidly and claim more space for their genotype. 
 
 ### Further Reading  
 
-Carl Zimmer. Testing Darwin. February 05, 2005. [Discover Magazine](http://discovermagazine.com/2005/feb/cover/#.URRxZOjZrbI) [Zimmer2005] 
+Carl Zimmer. Testing Darwin. February 05, 2005. [Discover Magazine](http://discovermagazine.com/2005/feb/cover/#.URRxZOjZrbI)
 
-Charles Ofria and Claus O. Wilke. Avida: A Software Platform for Research in Computational Evolutionary Biology. 2004. [Artificial Life. 10(2), 191–229](http://www.ofria.com/pubs/2004OfriaEtAl.pdf) [Ofria2004]
+Charles Ofria and Claus O. Wilke. Avida: A Software Platform for Research in Computational Evolutionary Biology. 2004. [Artificial Life. 10(2), 191–229](http://www.ofria.com/pubs/2004OfriaEtAl.pdf)
 
-Benjamin E. Beckmann, Philip K. McKinley, and Charles Ofria. Evolution of adaptive sleep response in digital organisms. 2007. [Proceedings of the 9th European Conference on Artificial Life](http://www.ofria.com/pubs/2007bBeckmannEtAl.pdf)  [Beckmann2007]
+Benjamin E. Beckmann, Philip K. McKinley, and Charles Ofria. Evolution of adaptive sleep response in digital organisms. 2007. [Proceedings of the 9th European Conference on Artificial Life](http://www.ofria.com/pubs/2007bBeckmannEtAl.pdf)
 
 ### Resources  
 - [Avida GitHub](https://github.com/devosoft/avida) 
